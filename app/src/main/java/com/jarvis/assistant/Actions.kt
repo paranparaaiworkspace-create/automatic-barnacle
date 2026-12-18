@@ -151,18 +151,18 @@ object Actions {
     private fun exec(a: AppCompatActivity, act: JSONObject): String? {
         when (act.optString("type")) {
             "call" -> {
-                val (who, num) = number(a, act) ?: return "I couldn't find ${act.optString("name")} in your contacts."
-                val i = Intent(if (has(a, Manifest.permission.CALL_PHONE)) Intent.ACTION_CALL else Intent.ACTION_DIAL, Uri.parse("tel:$num"))
-                return if (start(a, i)) null else "I couldn't start the call to $who."
+                val (who, num) = number(a, act) ?: return "I don't know ${act.optString("name")}'s number yet. Tell me: remember ${act.optString("name")}'s number is, then the number."
+                val i = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$num"))
+                return if (start(a, i)) "The dialer is ready for $who; press call." else "I couldn't open the dialer."
             }
             "sms" -> {
-                val (who, num) = number(a, act) ?: return "I couldn't find ${act.optString("name")} in your contacts."
+                val (who, num) = number(a, act) ?: return "I don't know ${act.optString("name")}'s number yet. Tell me: remember their number."
                 val text = act.optString("text")
                 start(a, Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$num")).putExtra("sms_body", text))
                 return "Your message to $who is ready; press send."
             }
             "whatsapp" -> {
-                val (_, num0) = number(a, act) ?: return "I couldn't find ${act.optString("name")} in your contacts."
+                val (_, num0) = number(a, act) ?: return "I don't know ${act.optString("name")}'s number yet. Tell me: remember their number."
                 var num = num0.filter { it.isDigit() }
                 if (num.length == 10) num = "91$num"
                 val i = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$num?text=${enc(act.optString("text"))}"))

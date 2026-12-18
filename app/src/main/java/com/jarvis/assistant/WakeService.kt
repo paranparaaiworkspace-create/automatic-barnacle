@@ -129,7 +129,26 @@ class WakeService : Service() {
             .putExtra("cmd", command)
             .putExtra("score", score)
             .putExtra("fromWake", true)
-        try { startActivity(i) } catch (_: Exception) { paused = false }
+        // Full-screen alert opens the assistant over the lock screen (like an alarm); also try a direct start.
+        try {
+            val nm = getSystemService(NotificationManager::class.java)
+            if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(NotificationChannel("jarvis_wakeup", "Wake-up pop-up", NotificationManager.IMPORTANCE_HIGH))
+            val pi = PendingIntent.getActivity(this, 3, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            nm.notify(9, NotificationCompat.Builder(this, "jarvis_wakeup")
+                .setSmallIcon(R.drawable.ic_jarvis)
+                .setContentTitle("${Prefs.name(this)} is here")
+                .setContentText("Tap to talk")
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setCategory(NotificationCompat.CATEGORY_CALL)
+                .setFullScreenIntent(pi, true)
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                .setTimeoutAfter(15000)
+                .build())
+        } catch (_: Exception) {}
+        try { startActivity(i) } catch (_: Exception) {}
+        // If nothing opened within 15 s, go back to listening.
+        android.os.Handler(mainLooper).postDelayed({ if (!AssistantActivity.open) paused = false }, 15000)
     }
 
     override fun onDestroy() {

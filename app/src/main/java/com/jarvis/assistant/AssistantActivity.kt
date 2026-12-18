@@ -72,6 +72,7 @@ class OrbView(c: Context) : View(c) {
 }
 
 class AssistantActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
+    companion object { @Volatile var open = false }
     private lateinit var orb: OrbView
     private lateinit var status: TextView
     private lateinit var heard: TextView
@@ -93,6 +94,8 @@ class AssistantActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         else @Suppress("DEPRECATION") window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WakeService.paused = true
+        open = true
+        try { getSystemService(android.app.NotificationManager::class.java).cancel(9) } catch (_: Exception) {}
         brain = Brain(this)
 
         val root = LinearLayout(this).apply {
@@ -255,6 +258,7 @@ class AssistantActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         sr?.destroy(); sr = null
         tts?.shutdown(); tts = null
         WakeService.paused = false
+        open = false
         super.onDestroy()
     }
 }

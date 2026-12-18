@@ -144,10 +144,13 @@ class MainActivity : AppCompatActivity() {
         button("Talk now") { startActivity(Intent(this, AssistantActivity::class.java)) }
 
         header("1 · Setup (do once)")
-        note("Allow these so ${Prefs.name(this)} can hear the wake word, call, text and pop up over the lock screen.")
-        button("Allow microphone, contacts and calls") { askPermissions() }
-        button("Allow showing over other apps") {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+        note("Allow these so ${Prefs.name(this)} can hear the wake word and pop up when you call it. Tell it your contacts' numbers once: \"remember Amma's number is ...\".")
+        button("Allow microphone and notifications") { askPermissions() }
+        button("Allow full-screen pop-up (to wake on lock screen)") {
+            try {
+                if (Build.VERSION.SDK_INT >= 34) startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:$packageName")))
+                else startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            } catch (_: Exception) { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
         }
         button("Keep running in background (battery)") { askBattery() }
         button("Make it my phone's assistant (long-press home)") {
@@ -238,8 +241,7 @@ class MainActivity : AppCompatActivity() {
     private fun granted(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
 
     private fun askPermissions() {
-        val list = mutableListOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CONTACTS,
-            Manifest.permission.CALL_PHONE)
+        val list = mutableListOf(Manifest.permission.RECORD_AUDIO)
         if (Build.VERSION.SDK_INT >= 33) list.add(Manifest.permission.POST_NOTIFICATIONS)
         ActivityCompat.requestPermissions(this, list.toTypedArray(), 5)
     }
