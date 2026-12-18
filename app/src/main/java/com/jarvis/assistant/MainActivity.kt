@@ -145,7 +145,7 @@ class MainActivity : AppCompatActivity() {
 
         header("1 · Setup (do once)")
         note("Allow these so ${Prefs.name(this)} can hear the wake word, call, text and pop up over the lock screen.")
-        button("Allow microphone, contacts, calls and SMS") { askPermissions() }
+        button("Allow microphone, contacts and calls") { askPermissions() }
         button("Allow showing over other apps") {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
         }
@@ -239,7 +239,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun askPermissions() {
         val list = mutableListOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CONTACTS,
-            Manifest.permission.CALL_PHONE, Manifest.permission.SEND_SMS)
+            Manifest.permission.CALL_PHONE)
         if (Build.VERSION.SDK_INT >= 33) list.add(Manifest.permission.POST_NOTIFICATIONS)
         ActivityCompat.requestPermissions(this, list.toTypedArray(), 5)
     }

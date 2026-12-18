@@ -15,7 +15,6 @@ import android.os.Build
 import android.provider.AlarmClock
 import android.provider.ContactsContract
 import android.provider.Settings
-import android.telephony.SmsManager
 import android.text.InputType
 import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
@@ -159,13 +158,8 @@ object Actions {
             "sms" -> {
                 val (who, num) = number(a, act) ?: return "I couldn't find ${act.optString("name")} in your contacts."
                 val text = act.optString("text")
-                if (has(a, Manifest.permission.SEND_SMS) && text.isNotBlank()) {
-                    val sm = if (Build.VERSION.SDK_INT >= 31) a.getSystemService(SmsManager::class.java) else @Suppress("DEPRECATION") SmsManager.getDefault()
-                    sm.sendMultipartTextMessage(num, null, sm.divideMessage(text), null, null)
-                    return "Message sent to $who."
-                }
                 start(a, Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$num")).putExtra("sms_body", text))
-                return null
+                return "Your message to $who is ready; press send."
             }
             "whatsapp" -> {
                 val (_, num0) = number(a, act) ?: return "I couldn't find ${act.optString("name")} in your contacts."
