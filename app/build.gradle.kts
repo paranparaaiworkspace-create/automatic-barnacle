@@ -19,9 +19,9 @@ android {
     signingConfigs {
         create("jarvis") {
             storeFile = file("jarvis.keystore")
-            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "jarvis2026"
+            storePassword = System.getenv("KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() } ?: "jarvis2026"
             keyAlias = "jarvis"
-            keyPassword = System.getenv("KEYSTORE_PASSWORD") ?: "jarvis2026"
+            keyPassword = System.getenv("KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() } ?: "jarvis2026"
         }
     }
 
